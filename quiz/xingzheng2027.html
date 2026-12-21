@@ -159,8 +159,9 @@ html,body{overscroll-behavior-x:none}
 .umodal-in{background:#fff;border-radius:18px;padding:22px 20px 18px;max-width:340px;width:100%;box-shadow:0 12px 40px rgba(16,24,40,.25)}
 .umodal-in h3{margin:0 0 8px;font-size:17px}
 .u-tip{margin:0 0 14px;font-size:12.5px;color:#6b7280;line-height:1.7}
-#uInput{width:100%;height:44px;border:1px solid #d1d5db;border-radius:10px;padding:0 12px;font-size:15px;outline:none}
-#uInput:focus{border-color:#2563eb}
+#uInput,#uPwd{width:100%;height:44px;border:1px solid #d1d5db;border-radius:10px;padding:0 12px;font-size:15px;outline:none}
+#uPwd{margin-top:10px}
+#uInput:focus,#uPwd:focus{border-color:#2563eb}
 .u-err{min-height:18px;margin:6px 0 0;font-size:12px;color:#dc2626}
 .u-btns{display:flex;gap:10px;margin-top:10px}
 .u-btns .btn{flex:1;padding:11px;font-size:14px}
@@ -259,8 +260,9 @@ html,body{overscroll-behavior-x:none}
 <div id="umodal">
   <div class="umodal-in">
     <h3 id="uTitle">输入你的昵称</h3>
-    <p class="u-tip">同一个昵称在不同设备登录，错题、收藏、做题进度会自动同步；不同昵称之间互不影响。</p>
-    <input id="uInput" type="text" maxlength="12" placeholder="例如：张三" autocomplete="off">
+    <p class="u-tip">切换到的昵称需是管理员已创建的账号，并输入密码（默认 123456）；不同昵称的错题、收藏、进度互不影响。</p>
+    <input id="uInput" type="text" maxlength="12" placeholder="昵称" autocomplete="username">
+    <input id="uPwd" type="password" maxlength="20" placeholder="密码（默认 123456）" autocomplete="current-password">
     <p class="u-err" id="uErr"></p>
     <div class="u-btns">
       <button class="btn" id="uCancel">取消</button>
@@ -972,58 +974,67 @@ function updateUserBtn(){
   b.textContent = "👤 " + (userName || "登录");
   b.title = userName ? "点击切换用户" : "点击设置昵称";
 }
-function openUserModal(first){
-  userModalFirst = !!first;
-  $("uTitle").textContent = first ? "输入你的昵称" : (userName ? "切换用户" : "输入你的昵称");
-  $("uInput").value = first ? "" : (userName || "");
+var DEFAULT_PWD = "123456";
+function openUserModal(){
+  $("uTitle").textContent = "切换用户";
+  $("uInput").value = userName || "";
+  $("uPwd").value = "";
   $("uErr").textContent = "";
-  $("uSync").textContent = sb ? "同一个昵称在不同设备可同步错题、收藏和进度" : "云端组件加载失败，当前仅保存在本机";
-  $("uCancel").style.display = first ? "none" : "";
+  $("uSync").textContent = sb ? "请输入要切换到的昵称和密码（默认密码 123456）" : "云端组件加载失败，当前仅保存在本机";
+  $("uCancel").style.display = "";
   $("umodal").classList.add("on");
-  setTimeout(function(){ try{ $("uInput").focus(); }catch(e){} }, 60);
+  setTimeout(function(){ try{ $("uPwd").focus(); }catch(e){} }, 60);
 }
 function closeUserModal(){ $("umodal").classList.remove("on"); }
 
 function submitUser(){
   var name = ($("uInput").value || "").trim().slice(0, 12);
-  if(!name){ $("uErr").textContent = "请输入昵称（1～12 个字）"; return; }
+  var pwd = $("uPwd").value || "";
+  $("uErr").textContent = "";
+  if(!name){ $("uErr").textContent = "请输入昵称"; return; }
+  if(pwd !== DEFAULT_PWD){ $("uErr").textContent = "密码错误（默认密码 123456）"; return; }
   if(name === userName){ closeUserModal(); return; }
-  var first = userModalFirst || !userName;
+  if(!sb){ $("uErr").textContent = "云端组件加载失败，无法切换用户"; return; }
   var old = userName;
-  // 先把旧昵称还没推上去的改动推掉
-  if(syncTimer && sb && old){ clearTimeout(syncTimer); syncTimer = null; pushCloud(); }
-  userName = name;
-  try{ localStorage.setItem(USER_KEY, name); }catch(e){}
-  updateUserBtn();
-  closeUserModal();
-  if(!sb){ lastRenderedId = null; render(); return; }
-  var b=$("btnUser"); if(b) b.title = "正在从云端读取…";
-  pullCloud(name).then(function(cloud){
-    if(cloud){
-      normalizeState(cloud);
-      saveLocal();
-    }else if(first && !old){
-      // 第一次设置昵称：把本机已有记录归到这个昵称并上传
-      pushCloud();
-    }else{
-      // 切换到云端没有记录的新昵称：从空白开始
-      st = DEF(); st.pool = ids.slice(); st.poolMode = "all";
-      expOpen = {};
-      saveLocal(); pushCloud();
-    }
-    lastRenderedId = null; updateUserBtn(); render();
-    if(b) b.title = "已同步到云端";
-    toast(cloud ? ("已加载「" + name + "」的云端记录") : ("已为「" + name + "」建立新记录"));
-  }, function(err){
-    onSyncError(err); lastRenderedId = null; render();
+  $("uOk").disabled = true;
+  sb.from("quiz_users").select("user_name").eq("user_name", name).then(function(r){
+    $("uOk").disabled = false;
+    if(r && r.error){ $("uErr").textContent = "查询账号失败，请稍后重试"; return; }
+    if(!r || !r.data || !r.data.length){ $("uErr").textContent = "昵称「" + name + "」不存在，请联系管理员创建"; return; }
+    if(syncTimer && old){ clearTimeout(syncTimer); syncTimer = null; pushCloud(); }
+    userName = name;
+    try{ localStorage.setItem(USER_KEY, name); }catch(e){}
+    updateUserBtn();
+    closeUserModal();
+    $("uPwd").value = "";
+    pullCloud(name).then(function(cloud){
+      if(cloud){
+        normalizeState(cloud);
+        saveLocal();
+      }else{
+        st = DEF(); st.pool = ids.slice(); st.poolMode = "all";
+        expOpen = {};
+        saveLocal(); pushCloud();
+      }
+      lastRenderedId = null; updateUserBtn(); render();
+      toast(cloud ? ("已加载「" + name + "」的云端记录") : ("已为「" + name + "」建立新记录"));
+    }, function(err){
+      onSyncError(err); lastRenderedId = null; render();
+    });
+  }, function(){
+    $("uOk").disabled = false;
+    $("uErr").textContent = "网络异常，请稍后重试";
   });
 }
 
 function boot(){
   updateUserBtn();
-  if(sb && !userName){ render(); openUserModal(true); return; }
+  if(!userName){
+    if(SHELF_URL){ location.href = SHELF_URL; return; }
+    render(); return;
+  }
   render();
-  if(sb && userName){
+  if(sb){
     pullCloud(userName).then(function(cloud){
       if(cloud){
         normalizeState(cloud);
@@ -1040,10 +1051,11 @@ function boot(){
 $("btnNext").onclick = function(){ next(); };
 $("btnPrev").onclick = prev;
 $("btnShelf").onclick = backShelf;
-$("btnUser").onclick = function(){ openUserModal(false); };
+$("btnUser").onclick = openUserModal;
 $("uCancel").onclick = closeUserModal;
 $("uOk").onclick = submitUser;
-$("uInput").addEventListener("keydown", function(e){ if(e.key === "Enter") submitUser(); });
+$("uInput").addEventListener("keydown", function(e){ if(e.key === "Enter") $("uPwd").focus(); });
+$("uPwd").addEventListener("keydown", function(e){ if(e.key === "Enter") submitUser(); });
 $("btnFav").onclick = function(){ toggleFav(curId()); };
 $("btnMark").onclick = function(){ toggleMark(curId()); };
 $("autoNext").onchange = function(){ st.cfg.autoNext = this.checked; persist(); };
@@ -1069,7 +1081,7 @@ $("btnReset").onclick = function(){
 };
 document.addEventListener("keydown", function(e){
   if(e.metaKey || e.ctrlKey || e.altKey) return;
-  if($("umodal").classList.contains("on")){ if(e.key === "Escape" && !userModalFirst) closeUserModal(); return; }
+  if($("umodal").classList.contains("on")){ if(e.key === "Escape") closeUserModal(); return; }
   if($("lb").classList.contains("on")){ if(e.key === "Escape") closeLb(); return; }
   if(document.querySelector(".sheet.on")){ if(e.key === "Escape") closeSheets(); return; }
   if($("result").classList.contains("on")){ if(e.key === "Escape") $("result").classList.remove("on"); return; }
