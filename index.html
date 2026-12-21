@@ -80,9 +80,15 @@ button{font-family:inherit;font-size:inherit;cursor:pointer;border:none;backgrou
 
   <div class="foot">题库内容来自本人上传的资料，仅供个人练习使用</div>
 </div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 var SHELF = {"sets": [{"id": "xingzheng2027", "title": "2027 年国考行政执法真题", "desc": "政治理论 · 常识判断 · 言语理解 · 数量关系 · 判断推理 · 资料分析", "icon": "行", "chips": ["125 题", "6 个板块", "含解析", "图形题带图"], "count": 125, "answers": {"1": "C", "2": "B", "3": "C", "4": "A", "5": "B", "6": "A", "7": "D", "8": "A", "9": "D", "10": "B", "11": "B", "12": "D", "13": "A", "14": "D", "15": "C", "16": "D", "17": "C", "18": "C", "19": "B", "20": "A", "21": "A", "22": "D", "23": "B", "24": "B", "25": "C", "26": "D", "27": "A", "28": "D", "29": "C", "30": "B", "31": "D", "32": "B", "33": "D", "34": "A", "35": "C", "37": "C", "38": "B", "39": "D", "40": "D", "41": "D", "42": "A", "43": "B", "44": "D", "46": "C", "47": "A", "48": "B", "49": "D", "50": "D", "51": "C", "52": "A", "53": "A", "54": "B", "55": "B", "56": "A", "57": "A", "58": "A", "59": "B", "62": "B", "63": "A", "64": "B", "66": "B", "67": "D", "68": "A", "69": "C", "70": "D", "71": "B", "72": "D", "73": "B", "74": "C", "75": "A", "76": "B", "77": "C", "78": "A", "79": "D", "80": "D", "81": "B", "82": "A", "83": "C", "84": "B", "85": "A", "86": "C", "87": "C", "88": "B", "89": "A", "90": "D", "91": "A", "92": "B", "93": "B", "94": "C", "95": "D", "96": "A", "97": "A", "98": "D", "99": "B", "100": "D", "101": "B", "102": "C", "103": "A", "104": "D", "105": "C", "106": "C", "107": "A", "108": "B", "109": "D", "110": "C", "111": "B", "112": "D", "113": "C", "114": "D", "115": "C", "116": "C", "117": "C", "118": "A", "119": "A", "120": "D", "121": "B", "122": "D", "123": "D", "124": "A", "125": "A", "126": "B", "127": "A", "128": "D", "129": "D", "130": "C"}, "url": "quiz/xingzheng2027.html"}]};
 var KEY_PREFIX = "quiz_set_";
+var SB_URL = "https://fqjzngbmryfpnacpznnx.supabase.co";
+var SB_KEY = "sb_publishable_V2KuMhAj5iFPuj4YVOl9rw_UdQ3ie2V";
+var sb = (window.supabase && window.supabase.createClient) ? window.supabase.createClient(SB_URL, SB_KEY) : null;
+var userName = "";
+try{ userName = localStorage.getItem("quiz_user") || ""; }catch(e){}
 function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
 
@@ -155,6 +161,21 @@ function render(filter){
 
 $("kw").oninput = function(e){ render(e.target.value.trim()); };
 render("");
+/* 已设置昵称时，从云端拉取该用户各套题的最新记录，刷新进度显示 */
+if(sb && userName){
+  sb.from("quiz_records").select("set_id,data").eq("user_name", userName).then(function(r){
+    if(r && !r.error && r.data && r.data.length){
+      var known = {};
+      SHELF.sets.forEach(function(s){ known[s.id] = 1; });
+      r.data.forEach(function(row){
+        if(known[row.set_id] && row.data && typeof row.data === "object"){
+          try{ localStorage.setItem(KEY_PREFIX + row.set_id, JSON.stringify(row.data)); }catch(e){}
+        }
+      });
+      render($("kw").value.trim());
+    }
+  }, function(){});
+}
 </script>
 </body>
 </html>
