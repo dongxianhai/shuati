@@ -4,7 +4,7 @@
 
 ## 目录结构
 - `index.html` 书架首页（不含题目内容）
-- `quiz/xingzheng2027.html` 2027 年行政执法珍题刷题页（125 题）
+- `quiz/xingzheng2027.html` 2027 年国考行政执法真题刷题页（125 题）
 - `data/xingzheng2027.json` 该套题的题库数据（备份/源数据）
 
 ## 使用
