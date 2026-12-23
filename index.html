@@ -3,7 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#2563eb">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="我的题库">
 <title>我的题库</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;background:#f4f5f7;color:#1f2937;
@@ -46,7 +53,11 @@ button{font-family:inherit;font-size:inherit;cursor:pointer;border:none;backgrou
 .prog{margin:12px 0 0;height:6px;border-radius:3px;background:#eef0f3;overflow:hidden}
 .prog>i{display:block;height:100%;background:#2563eb;width:0}
 .prog-txt{font-size:12px;color:#9ca3af;margin-top:6px}
-.set-foot{display:flex;flex-wrap:wrap;gap:8px;padding:12px 18px 16px}
+.set-foot{display:flex;flex-wrap:wrap;gap:8px;padding:12px 18px 10px}
+.sec-links{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:0 18px 15px}
+.sec-links .lab{font-size:11.5px;color:#9ca3af;margin-right:2px}
+.sec-link{font-size:12px;color:#1d4ed8;background:#eff6ff;border:1px solid #dbeafe;border-radius:999px;padding:3px 9px;white-space:nowrap}
+.sec-link em{font-style:normal;color:#60a5fa;font-size:10.5px;margin-left:3px}
 .btn-s{flex:1;min-width:130px;text-align:center;background:#eff6ff;color:#1d4ed8;border-radius:10px;
   padding:11px 12px;font-size:14px;font-weight:600;display:block}
 .btn-s.ghost{background:#f3f4f6;color:#4b5563;font-weight:500;flex:0 0 auto;min-width:96px}
@@ -87,7 +98,7 @@ button{font-family:inherit;font-size:inherit;cursor:pointer;border:none;backgrou
 </div>
 
 <div class="wrap">
-  <div class="user-bar" id="userBar" style="display:none"><span id="curUser"></span><button id="btnLogout">退出登录</button></div>
+  <div class="user-bar" id="userBar" style="display:none"><span id="curUser"></span><button id="btnInstall" style="display:none">📲 安装到桌面</button><button id="btnLogout">退出登录</button></div>
   <div class="hero">
     <h1>我的题库</h1>
     <p>点开一套题，直接开始刷</p>
@@ -108,11 +119,11 @@ button{font-family:inherit;font-size:inherit;cursor:pointer;border:none;backgrou
   <div class="sec-title">全部题库</div>
   <div id="list"></div>
 
-  <div class="foot">题库内容来自本人上传的资料，仅供个人练习使用</div>
+  <div class="foot">题库内容来自本人上传的资料，仅供个人练习使用<br>支持「添加到主屏幕」· 断网也能继续刷，联网后自动同步</div>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./vendor/supabase.js"></script>
 <script>
-var SHELF = {"sets": [{"id": "yunnan2026", "title": "2026年云南省公务员录用考试行测真题", "desc": "政治理论 · 常识判断 · 言语理解与表达 · 数量关系 · 判断推理 · 资料分析", "icon": "云", "chips": ["107 题", "6 个板块", "含解析", "图形题带图"], "count": 107, "answers": {"1": "B", "2": "B", "3": "D", "4": "B", "5": "A", "6": "C", "7": "C", "8": "D", "9": "A", "10": "C", "11": "A", "12": "D", "13": "B", "14": "A", "15": "B", "16": "B", "17": "B", "18": "C", "19": "D", "20": "A", "21": "A", "22": "C", "23": "B", "24": "A", "25": "D", "26": "A", "27": "B", "28": "C", "29": "B", "30": "B", "31": "B", "32": "C", "33": "A", "34": "B", "35": "B", "36": "C", "37": "B", "38": "D", "39": "D", "40": "C", "41": "C", "42": "B", "43": "D", "44": "C", "45": "C", "46": "B", "47": "C", "48": "B", "49": "C", "50": "A", "51": "C", "52": "B", "53": "D", "54": "D", "55": "B", "56": "D", "57": "C", "58": "D", "59": "C", "60": "B", "61": "B", "62": "D", "63": "A", "64": "A", "65": "D", "66": "D", "67": "C", "68": "B", "69": "D", "70": "A", "71": "A", "72": "D", "73": "D", "74": "D", "75": "D", "76": "B", "77": "A", "78": "C", "79": "A", "80": "B", "81": "B", "82": "C", "83": "A", "84": "C", "85": "A", "86": "C", "87": "B", "88": "D", "89": "B", "90": "D", "91": "C", "92": "A", "93": "A", "94": "D", "95": "C", "96": "C", "97": "B", "98": "B", "99": "B", "100": "A", "101": "C", "102": "B", "103": "D", "104": "B", "105": "C", "106": "C", "107": "D"}, "url": "quiz/yunnan2026.html"}, {"id": "xingzheng2027", "title": "2027 年国考行政执法真题", "desc": "政治理论 · 常识判断 · 言语理解 · 数量关系 · 判断推理 · 资料分析", "icon": "行", "chips": ["125 题", "6 个板块", "含解析", "图形题带图"], "count": 125, "answers": {"1": "C", "2": "B", "3": "C", "4": "A", "5": "B", "6": "A", "7": "D", "8": "A", "9": "D", "10": "B", "11": "B", "12": "D", "13": "A", "14": "D", "15": "C", "16": "D", "17": "C", "18": "C", "19": "B", "20": "A", "21": "A", "22": "D", "23": "B", "24": "B", "25": "C", "26": "D", "27": "A", "28": "D", "29": "C", "30": "B", "31": "D", "32": "B", "33": "D", "34": "A", "35": "C", "37": "C", "38": "B", "39": "D", "40": "D", "41": "D", "42": "A", "43": "B", "44": "D", "46": "C", "47": "A", "48": "B", "49": "D", "50": "D", "51": "C", "52": "A", "53": "A", "54": "B", "55": "B", "56": "A", "57": "A", "58": "A", "59": "B", "62": "B", "63": "A", "64": "B", "66": "B", "67": "D", "68": "A", "69": "C", "70": "D", "71": "B", "72": "D", "73": "B", "74": "C", "75": "A", "76": "B", "77": "C", "78": "A", "79": "D", "80": "D", "81": "B", "82": "A", "83": "C", "84": "B", "85": "A", "86": "C", "87": "C", "88": "B", "89": "A", "90": "D", "91": "A", "92": "B", "93": "B", "94": "C", "95": "D", "96": "A", "97": "A", "98": "D", "99": "B", "100": "D", "101": "B", "102": "C", "103": "A", "104": "D", "105": "C", "106": "C", "107": "A", "108": "B", "109": "D", "110": "C", "111": "B", "112": "D", "113": "C", "114": "D", "115": "C", "116": "C", "117": "C", "118": "A", "119": "A", "120": "D", "121": "B", "122": "D", "123": "D", "124": "A", "125": "A", "126": "B", "127": "A", "128": "D", "129": "D", "130": "C"}, "url": "quiz/xingzheng2027.html"}]};
+var SHELF = {"sets": [{"id": "yunnan2026", "title": "2026年云南省公务员录用考试行测真题", "desc": "政治理论 · 常识判断 · 言语理解与表达 · 数量关系 · 判断推理 · 资料分析", "icon": "云", "chips": ["107 题", "6 个板块", "含解析", "图形题带图"], "count": 107, "sections": [{"name": "政治理论", "count": 8}, {"name": "常识判断", "count": 10}, {"name": "言语理解与表达", "count": 30}, {"name": "数量关系", "count": 10}, {"name": "判断推理", "count": 34}, {"name": "资料分析", "count": 15}], "answers": {"1": "B", "2": "B", "3": "D", "4": "B", "5": "A", "6": "C", "7": "C", "8": "D", "9": "A", "10": "C", "11": "A", "12": "D", "13": "B", "14": "A", "15": "B", "16": "B", "17": "B", "18": "C", "19": "D", "20": "A", "21": "A", "22": "C", "23": "B", "24": "A", "25": "D", "26": "A", "27": "B", "28": "C", "29": "B", "30": "B", "31": "B", "32": "C", "33": "A", "34": "B", "35": "B", "36": "C", "37": "B", "38": "D", "39": "D", "40": "C", "41": "C", "42": "B", "43": "D", "44": "C", "45": "C", "46": "B", "47": "C", "48": "B", "49": "C", "50": "A", "51": "C", "52": "B", "53": "D", "54": "D", "55": "B", "56": "D", "57": "C", "58": "D", "59": "C", "60": "B", "61": "B", "62": "D", "63": "A", "64": "A", "65": "D", "66": "D", "67": "C", "68": "B", "69": "D", "70": "A", "71": "A", "72": "D", "73": "D", "74": "D", "75": "D", "76": "B", "77": "A", "78": "C", "79": "A", "80": "B", "81": "B", "82": "C", "83": "A", "84": "C", "85": "A", "86": "C", "87": "B", "88": "D", "89": "B", "90": "D", "91": "C", "92": "A", "93": "A", "94": "D", "95": "C", "96": "C", "97": "B", "98": "B", "99": "B", "100": "A", "101": "C", "102": "B", "103": "D", "104": "B", "105": "C", "106": "C", "107": "D"}, "url": "quiz/yunnan2026.html"}, {"id": "xingzheng2027", "title": "2027 年国考行政执法真题", "desc": "政治理论 · 常识判断 · 言语理解 · 数量关系 · 判断推理 · 资料分析", "icon": "行", "chips": ["125 题", "6 个板块", "含解析", "图形题带图"], "count": 125, "sections": [{"name": "政治理论", "count": 20}, {"name": "常识判断", "count": 15}, {"name": "言语理解与表达", "count": 25}, {"name": "数量关系", "count": 10}, {"name": "判断推理", "count": 35}, {"name": "资料分析", "count": 20}], "answers": {"1": "C", "2": "B", "3": "C", "4": "A", "5": "B", "6": "A", "7": "D", "8": "A", "9": "D", "10": "B", "11": "B", "12": "D", "13": "A", "14": "D", "15": "C", "16": "D", "17": "C", "18": "C", "19": "B", "20": "A", "21": "A", "22": "D", "23": "B", "24": "B", "25": "C", "26": "D", "27": "A", "28": "D", "29": "C", "30": "B", "31": "D", "32": "B", "33": "D", "34": "A", "35": "C", "37": "C", "38": "B", "39": "D", "40": "D", "41": "D", "42": "A", "43": "B", "44": "D", "46": "C", "47": "A", "48": "B", "49": "D", "50": "D", "51": "C", "52": "A", "53": "A", "54": "B", "55": "B", "56": "A", "57": "A", "58": "A", "59": "B", "62": "B", "63": "A", "64": "B", "66": "B", "67": "D", "68": "A", "69": "C", "70": "D", "71": "B", "72": "D", "73": "B", "74": "C", "75": "A", "76": "B", "77": "C", "78": "A", "79": "D", "80": "D", "81": "B", "82": "A", "83": "C", "84": "B", "85": "A", "86": "C", "87": "C", "88": "B", "89": "A", "90": "D", "91": "A", "92": "B", "93": "B", "94": "C", "95": "D", "96": "A", "97": "A", "98": "D", "99": "B", "100": "D", "101": "B", "102": "C", "103": "A", "104": "D", "105": "C", "106": "C", "107": "A", "108": "B", "109": "D", "110": "C", "111": "B", "112": "D", "113": "C", "114": "D", "115": "C", "116": "C", "117": "C", "118": "A", "119": "A", "120": "D", "121": "B", "122": "D", "123": "D", "124": "A", "125": "A", "126": "B", "127": "A", "128": "D", "129": "D", "130": "C"}, "url": "quiz/xingzheng2027.html"}]};
 var KEY_PREFIX = "quiz_set_";
 var DEFAULT_PWD = "123456";
 var SB_URL = "https://fqjzngbmryfpnacpznnx.supabase.co";
@@ -186,21 +197,53 @@ function render(filter){
     }
     foot.appendChild(a);
     card.appendChild(foot);
+    if(s.sections && s.sections.length){
+      var sl = document.createElement("div");
+      sl.className = "sec-links";
+      sl.innerHTML = '<span class="lab">分板块练习</span>' + s.sections.map(function(x){
+        return '<a class="sec-link" href="' + esc(s.url || "#") + '?sec=' + encodeURIComponent(x.name) + '">' + esc(x.name) + '<em>' + x.count + '</em></a>';
+      }).join("");
+      card.appendChild(sl);
+    }
     box.appendChild(card);
   });
 }
 
+function isSetDirty(id){
+  try{ return localStorage.getItem("quiz_set_dirty_" + id + "_" + userName) === "1"; }catch(e){ return false; }
+}
+function pushLocalRecord(id){
+  var raw = null;
+  try{ raw = localStorage.getItem(KEY_PREFIX + id); }catch(e){}
+  if(!raw || !sb || !userName) return;
+  var data;
+  try{ data = JSON.parse(raw); }catch(e){ return; }
+  sb.from("quiz_records").upsert({
+    user_name: userName, set_id: id, data: data, updated_at: new Date().toISOString()
+  }, {onConflict: "user_name,set_id"}).then(function(res){
+    if(res && !res.error){
+      try{ localStorage.removeItem("quiz_set_dirty_" + id + "_" + userName); }catch(e){}
+    }
+  }, function(){});
+}
 function syncProgressFromCloud(){
   if(!sb || !userName) return;
+  if(navigator.onLine === false) return;
   sb.from("quiz_records").select("set_id,data").eq("user_name", userName).then(function(r){
     if(r && !r.error && r.data){
       var known = {};
       SHELF.sets.forEach(function(s){ known[s.id] = 1; });
+      var pushIds = [];
       r.data.forEach(function(row){
         if(known[row.set_id] && row.data && typeof row.data === "object"){
+          if(isSetDirty(row.set_id)){ pushIds.push(row.set_id); return; }
           try{ localStorage.setItem(KEY_PREFIX + row.set_id, JSON.stringify(row.data)); }catch(e){}
         }
       });
+      SHELF.sets.forEach(function(s){
+        if(isSetDirty(s.id) && pushIds.indexOf(s.id) < 0) pushIds.push(s.id);
+      });
+      pushIds.forEach(pushLocalRecord);
       render($("kw").value.trim());
     }
   }, function(){});
@@ -266,6 +309,27 @@ $("gateBtn").onclick = doLogin;
 $("gatePwd").addEventListener("keydown", function(e){ if(e.key === "Enter") doLogin(); });
 $("gateName").addEventListener("keydown", function(e){ if(e.key === "Enter") $("gatePwd").focus(); });
 $("btnLogout").onclick = logout;
+
+var deferredPrompt = null;
+window.addEventListener("beforeinstallprompt", function(e){
+  e.preventDefault();
+  deferredPrompt = e;
+  var b = $("btnInstall"); if(b) b.style.display = "";
+});
+if($("btnInstall")) $("btnInstall").onclick = function(){
+  if(!deferredPrompt) return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(function(){
+    deferredPrompt = null;
+    var b = $("btnInstall"); if(b) b.style.display = "none";
+  }, function(){});
+};
+window.addEventListener("online", function(){
+  if(userName){ syncProgressFromCloud(); }
+});
+if("serviceWorker" in navigator){
+  try{ navigator.serviceWorker.register("./sw.js").catch(function(){}); }catch(e){}
+}
 
 render("");
 if(userName){
