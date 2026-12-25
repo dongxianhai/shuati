@@ -1,5 +1,5 @@
 
-var CACHE = "shuati-v1797995288";
+var CACHE = "shuati-v1798186390";
 var PRECACHE = ["./", "./index.html", "./manifest.json", "./favicon.ico", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./quiz/yunnan2026.html", "./data/yunnan2026.json", "./quiz/xingzheng2027.html", "./data/xingzheng2027.json", "./img/yunnan2026/mat2.png", "./img/yunnan2026/mat3.png", "./img/yunnan2026/q109.png", "./img/yunnan2026/q57.png", "./img/yunnan2026/q61.png", "./img/yunnan2026/q62.png", "./img/yunnan2026/q63.png", "./img/yunnan2026/q64.png", "./img/yunnan2026/q65.png", "./img/yunnan2026/q66.png", "./img/yunnan2026/q67.png", "./vendor/supabase.js"];
 
 self.addEventListener("install", function(e){
