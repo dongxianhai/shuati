@@ -366,7 +366,7 @@ function optLetters(q){
 function ansText(q,v){
   v = ansKey(v);
   if(!v) return "";
-  if(isJudge(q)) return v === "A" ? "√ 正确" : "× 错误";
+  if(isJudge(q)) return v === "A" ? "✓ 正确" : "× 错误";
   return v;
 }
 function qNoLabel(id){ var q = byId[id]; return (q && q.orig) ? ("原卷第 " + q.orig + " 题") : ("全卷第 " + id + " 题"); }
@@ -584,7 +584,7 @@ function render(){
 
   if(isJudge(q)){
     var jrow = document.createElement("div"); jrow.className = "judge-row";
-    [["A","√","正确"],["B","×","错误"]].forEach(function(it){
+    [["A","✓","正确"],["B","×","错误"]].forEach(function(it){
       var k = it[0], b = document.createElement("button");
       b.className = "opt judge-opt";
       b.innerHTML = '<span class="k">' + it[1] + '</span><span class="v">' + it[2] + '</span>';
